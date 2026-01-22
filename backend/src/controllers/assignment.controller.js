@@ -62,6 +62,7 @@ export async function assignWorker(req, res) {
     .from("complaints")
     .update({
       current_owner: workerId,
+      assigned_worker_id: workerId,
       status: STATUSES.IN_PROGRESS
     })
     .eq("id", complaintId);

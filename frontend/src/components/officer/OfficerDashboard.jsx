@@ -2,9 +2,13 @@ import React, { useState, useEffect } from 'react';
 import useComplaints from '../../hooks/useComplaints';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ErrorAlert from '../common/ErrorAlert';
+import { complaintAPI } from '../../api/complaint.api';
 
 const OfficerDashboard = () => {
     const [selectedWorker, setSelectedWorker] = useState(null);
+    const [selectedComplaint, setSelectedComplaint] = useState(null);
+    const [assignmentLoading, setAssignmentLoading] = useState(false);
+    const [assignmentMessage, setAssignmentMessage] = useState('');
     const { complaints, loading, error, fetchAllComplaints } = useComplaints();
 
     useEffect(() => {
@@ -21,10 +25,37 @@ const OfficerDashboard = () => {
 
     // Mock workers (would come from API in full implementation)
     const workers = [
-        { id: 1, name: 'John Doe', workload: 2, status: 'Active' },
-        { id: 2, name: 'Jane Smith', workload: 1, status: 'Active' },
-        { id: 3, name: 'Mike Johnson', workload: 0, status: 'Active' }
+        { id: '550e8400-e29b-41d4-a716-446655440004', name: 'Field Worker', workload: 2, status: 'Active' },
+        { id: 'worker-002', name: 'Jane Smith', workload: 1, status: 'Active' },
+        { id: 'worker-003', name: 'Mike Johnson', workload: 0, status: 'Active' }
     ];
+
+    const handleAssignWorker = async () => {
+        if (!selectedComplaint || !selectedWorker) {
+            setAssignmentMessage('Please select both a complaint and a worker');
+            return;
+        }
+
+        setAssignmentLoading(true);
+        setAssignmentMessage('');
+
+        const result = await complaintAPI.assignWorker(selectedComplaint, selectedWorker);
+        
+        if (result.success) {
+            setAssignmentMessage('✓ Worker assigned successfully!');
+            setSelectedWorker(null);
+            setSelectedComplaint(null);
+            // Refresh complaints after 1 second
+            setTimeout(() => {
+                fetchAllComplaints();
+                setAssignmentMessage('');
+            }, 1000);
+        } else {
+            setAssignmentMessage(`✗ ${result.error}`);
+        }
+
+        setAssignmentLoading(false);
+    };
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -103,7 +134,15 @@ const OfficerDashboard = () => {
                                     </thead>
                                     <tbody className="divide-y divide-gray-200">
                                         {complaints.map((complaint) => (
-                                            <tr key={complaint.id} className="hover:bg-gray-50 transition-colors">
+                                            <tr 
+                                                key={complaint.id} 
+                                                onClick={() => setSelectedComplaint(complaint.id)}
+                                                className={`cursor-pointer transition-colors ${
+                                                    selectedComplaint === complaint.id 
+                                                        ? 'bg-blue-50' 
+                                                        : 'hover:bg-gray-50'
+                                                }`}
+                                            >
                                                 <td className="px-6 py-4 text-sm font-semibold text-gray-900">{complaint.id || complaint._id}</td>
                                                 <td className="px-6 py-4 text-sm text-gray-700">{complaint.department}</td>
                                                 <td className="px-6 py-4">
@@ -128,7 +167,20 @@ const OfficerDashboard = () => {
                     {/* Right: Assignment Panel */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-8 bg-white rounded-lg shadow p-6">
-                            <h3 className="text-lg font-bold text-gray-900 mb-4">👥 Available Workers</h3>
+                            <h3 className="text-lg font-bold text-gray-900 mb-4">👥 Assign Worker</h3>
+
+                            {/* Selected Complaint Info */}
+                            {selectedComplaint && (
+                                <div className="mb-6 p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
+                                    <p className="text-xs text-blue-900 font-semibold mb-2">SELECTED COMPLAINT:</p>
+                                    <p className="text-sm font-semibold text-gray-900">
+                                        {complaints.find(c => c.id === selectedComplaint)?.id || selectedComplaint}
+                                    </p>
+                                    <p className="text-xs text-gray-600 mt-1">
+                                        {complaints.find(c => c.id === selectedComplaint)?.department}
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="space-y-3 mb-6">
                                 {workers.map((worker) => (
@@ -152,18 +204,32 @@ const OfficerDashboard = () => {
                                 ))}
                             </div>
 
-                            <button className="w-full px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                disabled={!selectedWorker}>
-                                📋 Assign Worker
+                            <button 
+                                onClick={handleAssignWorker}
+                                disabled={!selectedWorker || !selectedComplaint || assignmentLoading}
+                                className="w-full px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {assignmentLoading ? '⏳ Assigning...' : '📋 Assign Worker'}
                             </button>
+
+                            {/* Assignment Message */}
+                            {assignmentMessage && (
+                                <div className={`mt-4 p-3 rounded-lg text-sm font-semibold ${
+                                    assignmentMessage.startsWith('✓') 
+                                        ? 'bg-green-100 text-green-800' 
+                                        : 'bg-red-100 text-red-800'
+                                }`}>
+                                    {assignmentMessage}
+                                </div>
+                            )}
 
                             {/* Instructions */}
                             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
                                 <p className="text-xs text-blue-900 font-semibold">📌 How to assign:</p>
                                 <p className="text-xs text-blue-800 mt-2">
-                                    1. Select worker from list
-                                    2. Click "Assign Worker"
-                                    3. Confirm assignment
+                                    1. Click a complaint in the list
+                                    2. Select a worker
+                                    3. Click "Assign Worker"
                                 </p>
                             </div>
                         </div>
