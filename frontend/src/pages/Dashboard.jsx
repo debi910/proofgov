@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 import { ROLES } from '../utils/constants';
 import Header from '../components/common/Header';
 import CitizenDashboard from '../components/citizen/CitizenDashboard';
@@ -8,7 +9,18 @@ import OfficerDashboard from '../components/officer/OfficerDashboard';
 import WorkerDashboard from '../components/worker/WorkerDashboard';
 
 const Dashboard = () => {
-    const { user } = useAuth();
+    const { user, isAuthenticated } = useAuth();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            navigate('/login', { replace: true });
+        }
+    }, [isAuthenticated, navigate]);
+
+    if (!isAuthenticated || !user) {
+        return null;
+    }
 
     const renderDashboard = () => {
         switch (user?.role) {
