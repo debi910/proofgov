@@ -88,13 +88,13 @@ export const complaintAPI = {
 
     /**
      * Assign worker to complaint (Officer only)
-     * POST /api/complaints/:id/assign-worker
+     * POST /api/assignments/assign-worker
      */
     assignWorker: async (complaintId, workerId) => {
         try {
             const response = await apiClient.post(
-                `/api/complaints/${complaintId}/assign-worker`,
-                { workerId }
+                `/api/assignments/assign-worker`,
+                { complaintId, workerId }
             );
             return {
                 success: true,

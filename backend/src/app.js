@@ -3,6 +3,7 @@ import authRoutes from "./routes/auth.routes.js";
 import complaintRoutes from "./routes/complaint.routes.js";
 import workRoutes from "./routes/work.routes.js";
 import proofRoutes from "./routes/proof.routes.js";
+import assignmentRoutes from "./routes/assignment.routes.js";
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.get("/health", (req, res) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/complaints", complaintRoutes);
+app.use("/api/assignments", assignmentRoutes);
 app.use("/api/work", workRoutes);
 app.use("/api/proof", proofRoutes);
 
