@@ -1,36 +1,25 @@
-import { generateProofHash, verifyProofChain, createProofEntry } from '../utils/hash';
+import { verifyProofChain } from '../utils/hash';
 
 /**
  * Proof-of-Action Chain (POAC) Service
  * Handles proof chain operations (Display & Verification)
- * Note: Backend is the authority for the chain.
+ * 
+ * 🔒 SECURITY NOTICE: 
+ * Frontend created proofs are strictly FORBIDDEN.
+ * This service is a READ-ONLY interface for backend data.
  */
 
 class POACService {
     /**
-     * Create new proof entry
-     */
-    createProof(prevHash, action, role) {
-        return createProofEntry(prevHash, action, role);
-    }
-
-    /**
      * ⚠️ DISPLAY ONLY - Backend is authoritative
-     * This verification is for UI display, not enforcement
+     * This verification is for UI display warnings only
      */
     verifyChainForDisplay(proofChain) {
         return verifyProofChain(proofChain);
     }
 
     /**
-     * Generate hash for verification
-     */
-    generateHash(prevHash, action, role, timestamp) {
-        return generateProofHash(prevHash, action, role, timestamp);
-    }
-
-    /**
-     * Get chain summary
+     * Get chain summary for UI
      */
     getChainSummary(proofChain) {
         if (!proofChain || proofChain.length === 0) {
