@@ -1,0 +1,25 @@
+{
+  "name": "proofgov",
+  "version": "1.0.0",
+  "description": "ProofGov - Citizen-Verified Grievance Redressal System",
+  "main": "backend/index.js",
+  "scripts": {
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "start": "cd backend && npm run start",
+    "dev": "concurrently \"cd backend && npm run start\" \"cd frontend && npm run dev\"",
+    "build": "cd frontend && npm run build",
+    "server": "cd backend && npm run start",
+    "client": "cd frontend && npm run dev"
+  },
+  "keywords": [
+    "grievance",
+    "citizen",
+    "transparency",
+    "accountability"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

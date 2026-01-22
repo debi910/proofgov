@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: proofgov-backend
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: "cd backend && npm install"
+    startCommand: "cd backend && npm run start"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: SUPABASE_URL
+        scope: run
+      - key: SUPABASE_ANON_KEY
+        scope: run
+      - key: SUPABASE_SERVICE_KEY
+        scope: run
+
+  - type: web
+    name: proofgov-frontend
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: "cd frontend && npm install && npm run build"
+    startCommand: "cd frontend && npm run preview"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_API_BASE_URL
+        value: "https://proofgov-backend.onrender.com"
