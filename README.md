@@ -1551,6 +1551,23 @@ This frontend is production-ready for the ProofGov system. It demonstrates secur
 
 For questions about specific code sections, refer to the file structure explanation above. Each file's purpose, dependencies, and consequences of removal are documented.
 
+---
+
+## Dummy Login Credentials for Testing
+
+Use these credentials to test different stakeholder roles:
+
+| Role | Phone | OTP |
+|------|-------|-----|
+| **Citizen** | 9876543210 | 123456 |
+| **Block Head** | 9000000003 | 123456 |
+| **Officer** | 9000000004 | 123456 |
+| **Worker** | 9000000006 | 123456 |
+
+All dummy accounts use the same OTP: `123456`
+
+---
+
 **Version**: 1.0.0  
 **Last Updated**: January 2025  
 **Framework**: React 18.2  

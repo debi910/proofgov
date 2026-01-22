@@ -65,3 +65,23 @@ export const EVIDENCE_RULES = {
     APPEND_ONLY: true,
     NO_DELETE: true
 };
+
+// 🧪 DUMMY LOGIN CREDENTIALS FOR TESTING
+export const DUMMY_CREDENTIALS = {
+    CITIZEN: {
+        phone: '9876543210',
+        otp: '123456'
+    },
+    BLOCK_HEAD: {
+        phone: '9000000003',
+        otp: '123456'
+    },
+    OFFICER: {
+        phone: '9000000004',
+        otp: '123456'
+    },
+    WORKER: {
+        phone: '9000000006',
+        otp: '123456'
+    }
+};
