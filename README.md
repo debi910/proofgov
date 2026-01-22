@@ -1553,18 +1553,36 @@ For questions about specific code sections, refer to the file structure explanat
 
 ---
 
-## Dummy Login Credentials for Testing
+## 🧪 Dummy Login Credentials for Testing
 
-Use these credentials to test different stakeholder roles:
+### New Modern Login Flow (Email + Phone + Password + OTP)
 
-| Role | Phone | OTP |
-|------|-------|-----|
-| **Citizen** | 9876543210 | 123456 |
-| **Block Head** | 9000000003 | 123456 |
-| **Officer** | 9000000004 | 123456 |
-| **Worker** | 9000000006 | 123456 |
+All test accounts use **password123** and **OTP: 123456**
 
-All dummy accounts use the same OTP: `123456`
+| Role | Email | Phone | Password | OTP |
+|------|-------|-------|----------|-----|
+| **Citizen** | citizen@proofgov.com | 9876543210 | password123 | 123456 |
+| **Block Head** | blockhead@proofgov.com | 9000000003 | password123 | 123456 |
+| **Officer** | officer@proofgov.com | 9000000004 | password123 | 123456 |
+| **Worker** | worker@proofgov.com | 9000000006 | password123 | 123456 |
+| **Admin/State Head** | admin@proofgov.com | 8888888888 | password123 | 123456 |
+
+### Login Process:
+1. Enter your **email address**
+2. Enter your **10-digit phone number**
+3. Enter **password123**
+4. Click "Continue with OTP"
+5. Enter **123456** as the OTP
+6. Click "Verify & Login"
+
+### UI Features:
+- Modern gradient design (orange theme)
+- Responsive layout for desktop and mobile
+- Real-time validation feedback
+- Smooth step transitions between credentials and OTP
+- Test credentials displayed on login form for easy reference
+- Password visibility toggle
+- Status indicators for loading states
 
 ---
 

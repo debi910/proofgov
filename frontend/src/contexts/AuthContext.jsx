@@ -16,8 +16,8 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
-    const login = async (phone, otp) => {
-        const result = await authService.verifyOTP(phone, otp);
+    const login = async (email, phone, password, otp) => {
+        const result = await authService.verifyOTP(email, phone, password, otp);
         if (result.success) {
             setUser(result.data.user);
         }
@@ -29,8 +29,8 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
     };
 
-    const sendOTP = async (phone) => {
-        return await authService.sendOTP(phone);
+    const sendOTP = async (email, phone, password) => {
+        return await authService.sendOTP(email, phone, password);
     };
 
     const value = {

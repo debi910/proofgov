@@ -4,81 +4,149 @@ import apiClient from './config';
  * Authentication API calls
  */
 
+// 🧪 DUMMY USERS DATABASE
+const dummyUsers = {
+    'citizen@proofgov.com': {
+        id: 'citizen-001',
+        name: 'Test Citizen',
+        email: 'citizen@proofgov.com',
+        phone: '9876543210',
+        password: 'password123',
+        role: 'citizen'
+    },
+    'blockhead@proofgov.com': {
+        id: 'blockhead-001',
+        name: 'Block Head Officer',
+        email: 'blockhead@proofgov.com',
+        phone: '9000000003',
+        password: 'password123',
+        role: 'block_head'
+    },
+    'officer@proofgov.com': {
+        id: 'officer-001',
+        name: 'Test Officer',
+        email: 'officer@proofgov.com',
+        phone: '9000000004',
+        password: 'password123',
+        role: 'officer'
+    },
+    'worker@proofgov.com': {
+        id: 'worker-001',
+        name: 'Field Worker',
+        email: 'worker@proofgov.com',
+        phone: '9000000006',
+        password: 'password123',
+        role: 'worker'
+    },
+    'admin@proofgov.com': {
+        id: 'admin-001',
+        name: 'State Administrator',
+        email: 'admin@proofgov.com',
+        phone: '8888888888',
+        password: 'password123',
+        role: 'state_head'
+    }
+};
+
+// Alternate lookup by phone
+const dummyUsersByPhone = {
+    '9876543210': dummyUsers['citizen@proofgov.com'],
+    '9000000003': dummyUsers['blockhead@proofgov.com'],
+    '9000000004': dummyUsers['officer@proofgov.com'],
+    '9000000006': dummyUsers['worker@proofgov.com'],
+    '8888888888': dummyUsers['admin@proofgov.com'],
+    '9999999999': { id: 'citizen-legacy', name: 'Legacy Citizen', email: 'legacy@proofgov.com', phone: '9999999999', password: 'password123', role: 'citizen' }
+};
+
 export const authAPI = {
     /**
      * Send OTP to phone number
      * POST /api/auth/send-otp
      */
-    sendOTP: async (phone) => {
-        // MOCK MODE - Accept all dummy credentials
-        const validDummyPhones = ['9876543210', '9999999999', '8888888888', '9000000003', '9000000004', '9000000006'];
-        
-        if (validDummyPhones.includes(phone)) {
-            console.log(`MOCK MODE: OTP sent to ${phone}`);
-            return { success: true, data: { message: 'OTP sent successfully' } };
-        }
+    sendOTP: async (email, phone, password) => {
+        // MOCK MODE - Validate credentials
+        const user = dummyUsers[email] || dummyUsersByPhone[phone];
 
-        try {
-            const response = await apiClient.post('/api/auth/send-otp', { phone });
-            return {
-                success: true,
-                data: response.data
-            };
-        } catch (error) {
+        if (!user) {
             return {
                 success: false,
-                error: error.response?.data?.message || 'Failed to send OTP'
+                error: 'User not found. Please check your email and phone.'
             };
         }
+
+        // Verify password
+        if (user.password !== password) {
+            return {
+                success: false,
+                error: 'Invalid password'
+            };
+        }
+
+        // Verify phone matches email
+        if (user.phone !== phone) {
+            return {
+                success: false,
+                error: 'Phone number does not match this email account'
+            };
+        }
+
+        console.log(`MOCK MODE: OTP sent to ${phone} (${email})`);
+        return { success: true, data: { message: 'OTP sent successfully', email, phone } };
     },
 
     /**
      * Verify OTP and login
      * POST /api/auth/verify-otp
      */
-    verifyOTP: async (phone, otp) => {
-        // MOCK MODE - Map all dummy credentials
-        const mockUsers = {
-            '9876543210': { id: 'citizen-001', name: 'Test Citizen', role: 'citizen', phone: '9876543210' },
-            '9999999999': { id: 'citizen-123', name: 'Test Citizen Legacy', role: 'citizen', phone: '9999999999' },
-            '9000000003': { id: 'blockhead-001', name: 'Block Head', role: 'block_head', phone: '9000000003' },
-            '9000000004': { id: 'officer-001', name: 'Officer', role: 'officer', phone: '9000000004' },
-            '9000000006': { id: 'worker-001', name: 'Worker', role: 'worker', phone: '9000000006' },
-            '8888888888': { id: 'admin-001', name: 'State Administrator', role: 'state_head', phone: '8888888888' }
-        };
+    verifyOTP: async (email, phone, password, otp) => {
+        // MOCK MODE - Validate all credentials
+        const user = dummyUsers[email] || dummyUsersByPhone[phone];
 
-        if (mockUsers[phone] && otp === '123456') {
-            const mockUser = mockUsers[phone];
-            const mockToken = `mock-token-${phone}-${Date.now()}`;
-
-            localStorage.setItem('authToken', mockToken);
-            localStorage.setItem('currentUser', JSON.stringify(mockUser));
-
-            return { success: true, data: { token: mockToken, user: mockUser } };
-        }
-
-        try {
-            const response = await apiClient.post('/api/auth/verify-otp', {
-                phone,
-                otp
-            });
-
-            // Store token and user data
-            if (response.data.token) {
-                localStorage.setItem('authToken', response.data.token);
-                localStorage.setItem('currentUser', JSON.stringify(response.data.user));
-            }
-
-            return {
-                success: true,
-                data: response.data
-            };
-        } catch (error) {
+        if (!user) {
             return {
                 success: false,
-                error: error.response?.data?.message || 'Invalid OTP'
+                error: 'User not found'
             };
         }
+
+        // Verify password
+        if (user.password !== password) {
+            return {
+                success: false,
+                error: 'Invalid password'
+            };
+        }
+
+        // Verify phone
+        if (user.phone !== phone) {
+            return {
+                success: false,
+                error: 'Phone number does not match'
+            };
+        }
+
+        // Verify OTP
+        if (otp !== '123456') {
+            return {
+                success: false,
+                error: 'Invalid OTP. Use 123456 for testing.'
+            };
+        }
+
+        // Success - Create token and store user
+        const mockToken = `mock-token-${email}-${Date.now()}`;
+        const mockUser = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            role: user.role
+        };
+
+        localStorage.setItem('authToken', mockToken);
+        localStorage.setItem('currentUser', JSON.stringify(mockUser));
+
+        return { success: true, data: { token: mockToken, user: mockUser } };
     },
 
     /**

@@ -6,7 +6,15 @@ import { authAPI } from '../api/auth.api';
  */
 
 class AuthService {
-    async sendOTP(phone) {
+    async sendOTP(email, phone, password) {
+        // Validate email
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return {
+                success: false,
+                error: 'Invalid email format'
+            };
+        }
+
         // Validate phone number
         if (!/^[0-9]{10}$/.test(phone)) {
             return {
@@ -15,10 +23,18 @@ class AuthService {
             };
         }
 
-        return await authAPI.sendOTP(phone);
+        // Validate password
+        if (!password || password.length < 6) {
+            return {
+                success: false,
+                error: 'Password must be at least 6 characters'
+            };
+        }
+
+        return await authAPI.sendOTP(email, phone, password);
     }
 
-    async verifyOTP(phone, otp) {
+    async verifyOTP(email, phone, password, otp) {
         // Validate OTP
         if (!/^[0-9]{6}$/.test(otp)) {
             return {
@@ -27,7 +43,7 @@ class AuthService {
             };
         }
 
-        return await authAPI.verifyOTP(phone, otp);
+        return await authAPI.verifyOTP(email, phone, password, otp);
     }
 
     logout() {
@@ -47,5 +63,7 @@ class AuthService {
         return user?.role || null;
     }
 }
+
+export default new AuthService();
 
 export default new AuthService();
