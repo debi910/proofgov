@@ -1,6 +1,6 @@
 import app from "./app.js";
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Handle unhandled promise rejections
 process.on("unhandledRejection", (reason, promise) => {

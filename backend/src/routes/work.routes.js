@@ -1,24 +1,14 @@
 import express from "express";
 import { authenticate } from "../middleware/auth.js";
 import { upload } from "../services/upload.service.js";
-import {
-  uploadEvidence,
-  markWorkDone
-} from "../controllers/work.controller.js";
+import { uploadEvidence, getAssignedComplaints } from "../controllers/work.controller.js";
 
 const router = express.Router();
 
-router.post(
-  "/upload",
-  authenticate,
-  upload.single("image"),
-  uploadEvidence
-);
+// worker uploads evidence/proof photos for a complaint
+router.post("/upload-evidence", authenticate, upload.array("photos", 5), uploadEvidence);
 
-router.post(
-  "/done",
-  authenticate,
-  markWorkDone
-);
+// worker views their assigned complaints
+router.get("/assigned", authenticate, getAssignedComplaints);
 
 export default router;

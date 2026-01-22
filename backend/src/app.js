@@ -1,18 +1,32 @@
 import express from "express";
 import authRoutes from "./routes/auth.routes.js";
-import { authenticate } from "./middleware/auth.js";
-import { requireRole } from "./middleware/roleGuard.js";
 import complaintRoutes from "./routes/complaint.routes.js";
-import assignmentRoutes from "./routes/assignment.routes.js";
 import workRoutes from "./routes/work.routes.js";
-import closureRoutes from "./routes/closure.routes.js";
-import escalationRoutes from "./routes/escalation.routes.js";
-import oversightRoutes from "./routes/oversight.routes.js";
 import proofRoutes from "./routes/proof.routes.js";
 
 const app = express();
 
+// Enable CORS for frontend on ports 3000 and 3001
+app.use((req, res, next) => {
+  const allowedOrigins = ['http://localhost:3000', 'http://localhost:3001'];
+  const origin = req.headers.origin;
+  
+  if (allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+  }
+  
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, x-user-id');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.get("/health", (req, res) => {
   res.status(200).json({
@@ -21,31 +35,10 @@ app.get("/health", (req, res) => {
   });
 });
 
-// auth routes
-app.use("/auth", authRoutes);
-app.use("/complaints", complaintRoutes);
-app.use("/assignments", assignmentRoutes);
-app.use("/work", workRoutes);
-app.use("/closure", closureRoutes);
-app.use("/escalation", escalationRoutes);
-app.use("/oversight", oversightRoutes);
-app.use("/proof", proofRoutes);
+// API Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/complaints", complaintRoutes);
+app.use("/api/work", workRoutes);
+app.use("/api/proof", proofRoutes);
 
-// TEMP test route (for Step 6)
-app.get(
-  "/_test/protected",
-  authenticate,
-  requireRole("citizen"),
-  (req, res) => {
-    res.json({
-      message: "Access granted",
-      user: {
-        id: req.user.id,
-        role: req.user.role
-      }
-    });
-  }
-);
-
-// ✅ THIS LINE IS REQUIRED
 export default app;

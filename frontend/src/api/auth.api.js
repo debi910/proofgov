@@ -7,7 +7,7 @@ import apiClient from './config';
 // 🧪 DUMMY USERS DATABASE
 const dummyUsers = {
     'citizen@proofgov.com': {
-        id: 'citizen-001',
+        id: '550e8400-e29b-41d4-a716-446655440001',
         name: 'Test Citizen',
         email: 'citizen@proofgov.com',
         phone: '9876543210',
@@ -15,7 +15,7 @@ const dummyUsers = {
         role: 'citizen'
     },
     'blockhead@proofgov.com': {
-        id: 'blockhead-001',
+        id: '550e8400-e29b-41d4-a716-446655440002',
         name: 'Block Head Officer',
         email: 'blockhead@proofgov.com',
         phone: '9000000003',
@@ -23,7 +23,7 @@ const dummyUsers = {
         role: 'block_head'
     },
     'officer@proofgov.com': {
-        id: 'officer-001',
+        id: '550e8400-e29b-41d4-a716-446655440003',
         name: 'Test Officer',
         email: 'officer@proofgov.com',
         phone: '9000000004',
@@ -31,7 +31,7 @@ const dummyUsers = {
         role: 'officer'
     },
     'worker@proofgov.com': {
-        id: 'worker-001',
+        id: '550e8400-e29b-41d4-a716-446655440004',
         name: 'Field Worker',
         email: 'worker@proofgov.com',
         phone: '9000000006',
@@ -39,7 +39,7 @@ const dummyUsers = {
         role: 'worker'
     },
     'admin@proofgov.com': {
-        id: 'admin-001',
+        id: '550e8400-e29b-41d4-a716-446655440005',
         name: 'State Administrator',
         email: 'admin@proofgov.com',
         phone: '8888888888',

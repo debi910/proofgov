@@ -1,45 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import useComplaints from '../../hooks/useComplaints';
+import LoadingSpinner from '../common/LoadingSpinner';
+import ErrorAlert from '../common/ErrorAlert';
 
 const OfficerDashboard = () => {
     const [selectedWorker, setSelectedWorker] = useState(null);
+    const { complaints, loading, error, fetchAllComplaints } = useComplaints();
 
-    // Mock complaints under officer's jurisdiction
-    const complaints = [
-        {
-            id: 'COMP-2024-001',
-            department: 'Water',
-            location: '123 Main Street',
-            status: 'ASSIGNED',
-            sla: '72h',
-            slaBreached: false,
-            worker: 'John Doe',
-            citizen: 'Ram Kumar',
-            submitted: '2024-01-20'
-        },
-        {
-            id: 'COMP-2024-002',
-            department: 'Roads',
-            location: 'Park Avenue',
-            status: 'IN_PROGRESS',
-            sla: '72h',
-            slaBreached: false,
-            worker: 'Jane Smith',
-            citizen: 'Priya Singh',
-            submitted: '2024-01-19'
-        },
-        {
-            id: 'COMP-2024-003',
-            department: 'Electricity',
-            location: 'Market Street',
-            status: 'SUBMITTED',
-            sla: '72h',
-            slaBreached: true,
-            worker: null,
-            citizen: 'Ajay Patel',
-            submitted: '2024-01-15'
-        }
-    ];
+    useEffect(() => {
+        fetchAllComplaints();
+    }, []);
 
+    // Calculate stats from complaints
+    const stats = {
+        urgent: complaints.filter(c => c.status === 'SUBMITTED').length,
+        pending: complaints.filter(c => c.status === 'ASSIGNED').length,
+        inProgress: complaints.filter(c => c.status === 'IN_PROGRESS').length,
+        resolved: complaints.filter(c => c.status === 'COMPLETED').length
+    };
+
+    // Mock workers (would come from API in full implementation)
     const workers = [
         { id: 1, name: 'John Doe', workload: 2, status: 'Active' },
         { id: 2, name: 'Jane Smith', workload: 1, status: 'Active' },
@@ -51,7 +31,7 @@ const OfficerDashboard = () => {
             case 'SUBMITTED': return 'bg-red-100 text-red-800';
             case 'ASSIGNED': return 'bg-yellow-100 text-yellow-800';
             case 'IN_PROGRESS': return 'bg-blue-100 text-blue-800';
-            case 'WORK_DONE_BY_WORKER': return 'bg-green-100 text-green-800';
+            case 'COMPLETED': return 'bg-green-100 text-green-800';
             default: return 'bg-gray-100 text-gray-800';
         }
     };
@@ -61,7 +41,7 @@ const OfficerDashboard = () => {
             'SUBMITTED': '📥',
             'ASSIGNED': '📋',
             'IN_PROGRESS': '🔧',
-            'WORK_DONE_BY_WORKER': '✅'
+            'COMPLETED': '✅'
         };
         return icons[status] || '•';
     };
@@ -81,64 +61,68 @@ const OfficerDashboard = () => {
                         {/* Summary Stats */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-red-500">
-                                <p className="text-2xl font-bold text-red-600">1</p>
+                                <p className="text-2xl font-bold text-red-600">{stats.urgent}</p>
                                 <p className="text-xs text-gray-600 font-semibold">URGENT</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-yellow-500">
-                                <p className="text-2xl font-bold text-yellow-600">1</p>
+                                <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
                                 <p className="text-xs text-gray-600 font-semibold">PENDING</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-blue-500">
-                                <p className="text-2xl font-bold text-blue-600">1</p>
+                                <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
                                 <p className="text-xs text-gray-600 font-semibold">IN PROGRESS</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-green-500">
-                                <p className="text-2xl font-bold text-green-600">0</p>
+                                <p className="text-2xl font-bold text-green-600">{stats.resolved}</p>
                                 <p className="text-xs text-gray-600 font-semibold">RESOLVED</p>
                             </div>
                         </div>
 
+                        {/* Loading and Error States */}
+                        {loading && <LoadingSpinner />}
+                        {error && <ErrorAlert message={error} />}
+
                         {/* Complaints Table */}
-                        <div className="bg-white rounded-lg shadow overflow-hidden">
-                            <table className="w-full">
-                                <thead className="bg-gray-100 border-b-2 border-gray-200">
-                                    <tr>
-                                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Complaint ID</th>
-                                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Department</th>
-                                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Status</th>
-                                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Worker</th>
-                                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">SLA</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-700">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
-                                    {complaints.map((complaint) => (
-                                        <tr key={complaint.id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-4 text-sm font-semibold text-gray-900">{complaint.id}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-700">{complaint.department}</td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(complaint.status)}`}>
-                                                    {getStatusIcon(complaint.status)} {complaint.status.replace('_', ' ')}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-sm text-gray-700">
-                                                {complaint.worker ? complaint.worker : '-'}
-                                            </td>
-                                            <td className="px-6 py-4 text-sm font-semibold">
-                                                <span className={complaint.slaBreached ? 'text-red-600 font-bold' : 'text-green-600'}>
-                                                    {complaint.slaBreached ? '⚠️' : '✓'} {complaint.sla}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-center">
-                                                <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
-                                                    View
-                                                </button>
-                                            </td>
+                        {!loading && complaints.length === 0 ? (
+                            <div className="text-center py-16 bg-white rounded-xl border-2 border-dashed border-gray-300 shadow-sm">
+                                <p className="text-6xl mb-4">📋</p>
+                                <p className="text-lg font-semibold text-gray-700">No complaints found</p>
+                                <p className="text-gray-500 mt-2">All complaints have been resolved or are awaiting submission</p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-lg shadow overflow-hidden">
+                                <table className="w-full">
+                                    <thead className="bg-gray-100 border-b-2 border-gray-200">
+                                        <tr>
+                                            <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Complaint ID</th>
+                                            <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Department</th>
+                                            <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Status</th>
+                                            <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Location</th>
+                                            <th className="px-6 py-4 text-center text-sm font-bold text-gray-700">Action</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-200">
+                                        {complaints.map((complaint) => (
+                                            <tr key={complaint.id} className="hover:bg-gray-50 transition-colors">
+                                                <td className="px-6 py-4 text-sm font-semibold text-gray-900">{complaint.id || complaint._id}</td>
+                                                <td className="px-6 py-4 text-sm text-gray-700">{complaint.department}</td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(complaint.status)}`}>
+                                                        {getStatusIcon(complaint.status)} {complaint.status.replace('_', ' ')}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm text-gray-700">{complaint.location}</td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <button className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                                                        View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </div>
 
                     {/* Right: Assignment Panel */}

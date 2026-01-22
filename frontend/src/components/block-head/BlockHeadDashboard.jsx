@@ -1,41 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import useComplaints from '../../hooks/useComplaints';
+import LoadingSpinner from '../common/LoadingSpinner';
+import ErrorAlert from '../common/ErrorAlert';
 
 const BlockHeadDashboard = () => {
     const [selectedDepartment, setSelectedDepartment] = useState('All');
     const [selectedOfficer, setSelectedOfficer] = useState(null);
+    const { complaints, loading, error, fetchAllComplaints } = useComplaints();
 
-    // Mock incoming complaints (SUBMITTED status)
-    const incomingComplaints = [
-        {
-            id: 'COMP-2024-001',
-            citizen: 'Ram Kumar',
-            department: 'Water',
-            location: '123 Main Street',
-            description: 'Water leak near community center',
-            submitted: '2024-01-20',
-            priority: 'HIGH'
-        },
-        {
-            id: 'COMP-2024-002',
-            citizen: 'Priya Singh',
-            department: 'Roads',
-            location: 'Park Avenue',
-            description: 'Pothole on main road',
-            submitted: '2024-01-21',
-            priority: 'MEDIUM'
-        },
-        {
-            id: 'COMP-2024-003',
-            citizen: 'Ajay Patel',
-            department: 'Electricity',
-            location: 'Market Street',
-            description: 'Street light not working',
-            submitted: '2024-01-19',
-            priority: 'MEDIUM'
-        }
-    ];
+    useEffect(() => {
+        fetchAllComplaints();
+    }, []);
 
-    // Mock officers
+    // Mock officers (would come from API in full implementation)
     const officers = [
         { id: 1, name: 'Officer Singh', workload: 2, department: 'Water' },
         { id: 2, name: 'Officer Gupta', workload: 1, department: 'Roads' },
@@ -44,6 +21,9 @@ const BlockHeadDashboard = () => {
 
     const departments = ['All', 'Water', 'Electricity', 'Gas', 'Roads', 'Drainage', 'Animal Control'];
 
+    // Filter complaints - show only SUBMITTED status (incoming complaints)
+    const incomingComplaints = complaints.filter(c => c.status === 'SUBMITTED');
+    
     const filteredComplaints = selectedDepartment === 'All' 
         ? incomingComplaints 
         : incomingComplaints.filter(c => c.department === selectedDepartment);
@@ -72,18 +52,22 @@ const BlockHeadDashboard = () => {
                         {/* Summary Stats */}
                         <div className="grid grid-cols-3 gap-4 mb-6">
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-red-500">
-                                <p className="text-2xl font-bold text-red-600">3</p>
+                                <p className="text-2xl font-bold text-red-600">{incomingComplaints.length}</p>
                                 <p className="text-xs text-gray-600 font-semibold">PENDING</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-blue-500">
-                                <p className="text-2xl font-bold text-blue-600">12</p>
+                                <p className="text-2xl font-bold text-blue-600">{complaints.filter(c => c.status === 'IN_PROGRESS').length}</p>
                                 <p className="text-xs text-gray-600 font-semibold">IN PROGRESS</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-green-500">
-                                <p className="text-2xl font-bold text-green-600">28</p>
+                                <p className="text-2xl font-bold text-green-600">{complaints.filter(c => c.status === 'COMPLETED').length}</p>
                                 <p className="text-xs text-gray-600 font-semibold">RESOLVED</p>
                             </div>
                         </div>
+
+                        {/* Loading and Error States */}
+                        {loading && <LoadingSpinner />}
+                        {error && <ErrorAlert message={error} />}
 
                         {/* Department Filter */}
                         <div className="mb-6 flex gap-2 flex-wrap">
@@ -103,38 +87,40 @@ const BlockHeadDashboard = () => {
                         </div>
 
                         {/* Complaints Cards */}
-                        <div className="grid gap-4">
-                            {filteredComplaints.map((complaint) => (
-                                <div key={complaint.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border-l-4 border-blue-500">
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div>
-                                            <h3 className="text-lg font-bold text-gray-900">{complaint.id}</h3>
-                                            <p className="text-gray-600 text-sm">Citizen: {complaint.citizen}</p>
-                                        </div>
-                                        <span className={`px-3 py-1 rounded-full text-sm font-bold ${getPriorityColor(complaint.priority)}`}>
-                                            {complaint.priority}
-                                        </span>
-                                    </div>
-
-                                    <div className="mb-4">
-                                        <p className="text-gray-700 font-semibold mb-2">{complaint.department}</p>
-                                        <p className="text-gray-600">📍 {complaint.location}</p>
-                                        <p className="text-gray-600 mt-2">{complaint.description}</p>
-                                    </div>
-
-                                    <div className="flex justify-between items-center pt-4 border-t border-gray-200">
-                                        <p className="text-sm text-gray-500">📅 {new Date(complaint.submitted).toLocaleDateString()}</p>
-                                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm">
-                                            👁️ View Details
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {filteredComplaints.length === 0 && (
+                        {!loading && filteredComplaints.length === 0 ? (
                             <div className="text-center py-12 bg-white rounded-lg border-2 border-dashed border-gray-300">
-                                <p className="text-lg text-gray-600">No pending complaints in this department</p>
+                                <p className="text-6xl mb-4">📋</p>
+                                <p className="text-lg font-semibold text-gray-600">No pending complaints</p>
+                                <p className="text-sm text-gray-500 mt-2">All complaints in this category have been assigned</p>
+                            </div>
+                        ) : (
+                            <div className="grid gap-4">
+                                {filteredComplaints.map((complaint) => (
+                                    <div key={complaint.id || complaint._id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border-l-4 border-blue-500">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div>
+                                                <h3 className="text-lg font-bold text-gray-900">{complaint.id || complaint._id}</h3>
+                                                <p className="text-gray-600 text-sm">Complaint from citizen</p>
+                                            </div>
+                                            <span className="px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-800">
+                                                NEW
+                                            </span>
+                                        </div>
+
+                                        <div className="mb-4">
+                                            <p className="text-gray-700 font-semibold mb-2">{complaint.department}</p>
+                                            <p className="text-gray-600">📍 {complaint.location}</p>
+                                            <p className="text-gray-600 mt-2 line-clamp-2">{complaint.description}</p>
+                                        </div>
+
+                                        <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+                                            <p className="text-sm text-gray-500">📅 {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : 'Just now'}</p>
+                                            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm">
+                                                👁️ View Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>

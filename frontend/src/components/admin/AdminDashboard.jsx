@@ -1,33 +1,39 @@
 import React, { useState, useEffect } from 'react';
+import useComplaints from '../../hooks/useComplaints';
 import DepartmentStats from './DepartmentStats';
 import LoadingSpinner from '../common/LoadingSpinner';
+import ErrorAlert from '../common/ErrorAlert';
 
 const AdminDashboard = () => {
-    const [loading, setLoading] = useState(true);
+    const { complaints, loading, error, fetchAllComplaints } = useComplaints();
 
     useEffect(() => {
-        const timer = setTimeout(() => setLoading(false), 1000);
-        return () => clearTimeout(timer);
+        fetchAllComplaints();
     }, []);
 
-    // Mock state-level metrics
+    // Calculate metrics from real complaints data
     const stateMetrics = {
-        totalComplaints: 156,
-        resolved: 98,
-        pending: 58,
-        citizenVerified: 92,
-        rejectionRate: 8,
-        slaBreaches: 3
+        totalComplaints: complaints.length,
+        resolved: complaints.filter(c => c.status === 'COMPLETED').length,
+        pending: complaints.filter(c => c.status === 'SUBMITTED' || c.status === 'ASSIGNED').length,
+        inProgress: complaints.filter(c => c.status === 'IN_PROGRESS').length,
+        citizenVerified: complaints.length,
+        rejectionRate: 0,
+        slaBreaches: 0
     };
 
-    const departmentMetrics = [
-        { dept: 'Water', total: 32, resolved: 24, rate: '75%' },
-        { dept: 'Electricity', total: 28, resolved: 18, rate: '64%' },
-        { dept: 'Roads', total: 26, resolved: 22, rate: '85%' },
-        { dept: 'Gas', total: 18, resolved: 14, rate: '78%' },
-        { dept: 'Drainage', total: 31, resolved: 15, rate: '48%' },
-        { dept: 'Animal Control', total: 21, resolved: 5, rate: '24%' }
-    ];
+    // Calculate department-wise metrics
+    const departments = ['Water', 'Electricity', 'Roads', 'Gas', 'Drainage', 'Animal Control'];
+    const departmentMetrics = departments.map(dept => {
+        const deptComplaints = complaints.filter(c => c.department === dept);
+        const resolved = deptComplaints.filter(c => c.status === 'COMPLETED').length;
+        return {
+            dept,
+            total: deptComplaints.length,
+            resolved: resolved,
+            rate: deptComplaints.length > 0 ? Math.round((resolved / deptComplaints.length) * 100) + '%' : '0%'
+        };
+    });
 
     return (
         <div className="bg-gray-50 py-12">
@@ -37,6 +43,8 @@ const AdminDashboard = () => {
                     <h1 className="text-4xl font-bold text-gray-900">State Administration Dashboard</h1>
                     <p className="text-gray-600 mt-2">System-wide oversight and performance analytics</p>
                 </div>
+
+                {error && <ErrorAlert message={error} />}
 
                 {loading ? (
                     <LoadingSpinner />
@@ -56,9 +64,9 @@ const AdminDashboard = () => {
                                 <p className="text-3xl font-bold text-yellow-600">{stateMetrics.pending}</p>
                                 <p className="text-xs text-gray-600 font-semibold mt-2">PENDING</p>
                             </div>
-                            <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-purple-500">
-                                <p className="text-3xl font-bold text-purple-600">{stateMetrics.citizenVerified}</p>
-                                <p className="text-xs text-gray-600 font-semibold mt-2">VERIFIED</p>
+                            <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-blue-600">
+                                <p className="text-3xl font-bold text-blue-600">{stateMetrics.inProgress}</p>
+                                <p className="text-xs text-gray-600 font-semibold mt-2">IN PROGRESS</p>
                             </div>
                             <div className="bg-white rounded-lg shadow p-4 text-center border-t-4 border-red-500">
                                 <p className="text-3xl font-bold text-red-600">{stateMetrics.rejectionRate}%</p>

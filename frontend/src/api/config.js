@@ -11,13 +11,26 @@ export const apiClient = axios.create({
     },
 });
 
-// Request interceptor to add auth token
+// Request interceptor to add user ID header
 apiClient.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('authToken');
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+        const user = localStorage.getItem('currentUser');
+        if (user) {
+            try {
+                const userData = JSON.parse(user);
+                if (userData.id) {
+                    config.headers['x-user-id'] = userData.id;
+                }
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+            }
         }
+        
+        // Don't set Content-Type for FormData - let browser set it automatically
+        if (config.data instanceof FormData) {
+            delete config.headers['Content-Type'];
+        }
+        
         return config;
     },
     (error) => {
@@ -29,8 +42,8 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
-            // Unauthorized - clear token and redirect to login
+        if (error.response?.status === 401 || error.response?.status === 403) {
+            // Unauthorized - clear user and redirect to login
             localStorage.removeItem('authToken');
             localStorage.removeItem('currentUser');
             window.location.href = '/login';
