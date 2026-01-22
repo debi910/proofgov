@@ -7,6 +7,7 @@ import CitizenDashboard from '../components/citizen/CitizenDashboard';
 import BlockHeadDashboard from '../components/block-head/BlockHeadDashboard';
 import OfficerDashboard from '../components/officer/OfficerDashboard';
 import WorkerDashboard from '../components/worker/WorkerDashboard';
+import AdminDashboard from '../components/admin/AdminDashboard';
 
 const Dashboard = () => {
     const { user, isAuthenticated } = useAuth();
@@ -32,6 +33,9 @@ const Dashboard = () => {
                 return <OfficerDashboard />;
             case ROLES.WORKER:
                 return <WorkerDashboard />;
+            case ROLES.STATE_HEAD:
+            case 'state_head':
+                return <AdminDashboard />;
             default:
                 return (
                     <div className="p-8 text-center bg-gray-100 m-8 rounded">
