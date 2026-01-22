@@ -10,8 +10,10 @@ export const authAPI = {
      * POST /api/auth/send-otp
      */
     sendOTP: async (phone) => {
-        // MOCK MODE
-        if (phone === '9999999999' || phone === '8888888888') {
+        // MOCK MODE - Accept all dummy credentials
+        const validDummyPhones = ['9876543210', '9999999999', '8888888888', '9000000003', '9000000004', '9000000006'];
+        
+        if (validDummyPhones.includes(phone)) {
             console.log(`MOCK MODE: OTP sent to ${phone}`);
             return { success: true, data: { message: 'OTP sent successfully' } };
         }
@@ -35,36 +37,24 @@ export const authAPI = {
      * POST /api/auth/verify-otp
      */
     verifyOTP: async (phone, otp) => {
-        // MOCK MODE
-        if (phone === '9999999999' && otp === '123456') {
-            const mockUser = {
-                id: 'citizen-123',
-                name: 'Test Citizen',
-                role: 'citizen',
-                phone: '9999999999'
-            };
-            const mockToken = 'mock-jwt-token-12345';
+        // MOCK MODE - Map all dummy credentials
+        const mockUsers = {
+            '9876543210': { id: 'citizen-001', name: 'Test Citizen', role: 'citizen', phone: '9876543210' },
+            '9999999999': { id: 'citizen-123', name: 'Test Citizen Legacy', role: 'citizen', phone: '9999999999' },
+            '9000000003': { id: 'blockhead-001', name: 'Block Head', role: 'block_head', phone: '9000000003' },
+            '9000000004': { id: 'officer-001', name: 'Officer', role: 'officer', phone: '9000000004' },
+            '9000000006': { id: 'worker-001', name: 'Worker', role: 'worker', phone: '9000000006' },
+            '8888888888': { id: 'admin-001', name: 'State Administrator', role: 'state_head', phone: '8888888888' }
+        };
+
+        if (mockUsers[phone] && otp === '123456') {
+            const mockUser = mockUsers[phone];
+            const mockToken = `mock-token-${phone}-${Date.now()}`;
 
             localStorage.setItem('authToken', mockToken);
             localStorage.setItem('currentUser', JSON.stringify(mockUser));
 
             return { success: true, data: { token: mockToken, user: mockUser } };
-        }
-
-        // MOCK MODE - ADMIN (State Head)
-        if (phone === '8888888888' && otp === '123456') {
-            const mockAdmin = {
-                id: 'admin-001',
-                name: 'State Administrator',
-                role: 'state_head',
-                phone: '8888888888'
-            };
-            const mockToken = 'mock-admin-token-99999';
-
-            localStorage.setItem('authToken', mockToken);
-            localStorage.setItem('currentUser', JSON.stringify(mockAdmin));
-
-            return { success: true, data: { token: mockToken, user: mockAdmin } };
         }
 
         try {
